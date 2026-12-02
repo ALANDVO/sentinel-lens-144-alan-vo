@@ -140,6 +140,30 @@ async def get_current_user(
     if not credentials:
         raise HTTPException(status_code=401, detail="Not authenticated")
     
+    # Demo mode: if no Keycloak client secret, accept any valid-looking JWT
+    # and create a test user without contacting Keycloak
+    if not get_settings().keycloak_client_secret and get_settings().app_env == "development":
+        try:
+            from jose import jwt, JWTError
+            token = credentials.credentials
+            # Decode without verification for demo purposes - just extract claims
+            unverified_header = jwt.get_unverified_header(token)
+            claims = jwt.decode(
+                token,
+                options={"verify_signature": False},
+                audience=get_settings().keycloak_client_id,
+                issuer=get_settings().keycloak_issuer_url,
+            )
+        except (JWTError, Exception):
+            raise HTTPException(status_code=401, detail="Invalid token")
+        
+        user = await auth_service.get_or_create_user(claims)
+        
+        if not user.is_active:
+            raise HTTPException(status_code=403, detail="User inactive")
+        
+        return user
+    
     try:
         claims = await auth_service.validate_token(credentials.credentials)
         user = await auth_service.get_or_create_user(claims)
