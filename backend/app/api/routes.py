@@ -148,12 +148,7 @@ async def get_current_user(
             token = credentials.credentials
             # Decode without verification for demo purposes - just extract claims
             unverified_header = jwt.get_unverified_header(token)
-            claims = jwt.decode(
-                token,
-                options={"verify_signature": False},
-                audience=get_settings().keycloak_client_id,
-                issuer=get_settings().keycloak_issuer_url,
-            )
+            claims = jwt.get_unverified_claims(token)
         except (JWTError, Exception):
             raise HTTPException(status_code=401, detail="Invalid token")
         
