@@ -25,7 +25,7 @@ Tests: `backend/tests/test_main.py`, `backend/tests/test_audit_engine.py`, `fron
 
 ### auth — OIDC Authentication with Keycloak
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Backend has OIDC auth routes (login, callback, logout, me)
@@ -33,6 +33,10 @@ Acceptance:
 - Keycloak integration in compose.yaml
 - Tokens validated with signature/issuer/audience checks
 - Role-based access control (viewer, operator, admin)
+
+Implementation: `backend/app/api/routes.py - OIDC auth routes (login, callback, logout, me)`, `backend/app/services/auth.py - AuthService with validate_token, get_or_create_user, require_role`, `backend/app/models/user.py - User model with Keycloak integration`, `backend/app/core/config.py - Keycloak configuration settings`, `compose.yaml - Keycloak service integration`, `.env.example - Keycloak environment variables`
+
+Tests: `backend/tests/test_auth_cache.py - JWKS cache duration test (existing)`
 
 ### audit-engine — Security Audit Domain Engine
 
